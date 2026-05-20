@@ -7,6 +7,11 @@ export type DockPosition = "bottom" | "left" | "right" | "top";
 export type Density = "compact" | "comfortable" | "spacious";
 export type AmbientIntensity = "off" | "subtle" | "lively";
 
+export interface ImpeccableState {
+  panelOpen: boolean;
+  agentId: string;
+}
+
 export interface SettingsState {
   dock: { position: DockPosition; size: number; autoHide: boolean };
   motion: boolean;
@@ -14,6 +19,8 @@ export interface SettingsState {
   ambient: { intensity: AmbientIntensity; cursorVignette: boolean };
   accent: { start: string; end: string };
   reducedMotion: boolean;
+  theme: "light" | "dark";
+  impeccable: ImpeccableState;
   setDockPosition: (p: DockPosition) => void;
   setDockSize: (n: number) => void;
   setDockAutoHide: (b: boolean) => void;
@@ -22,6 +29,8 @@ export interface SettingsState {
   setAmbient: (a: Partial<SettingsState["ambient"]>) => void;
   setAccent: (a: { start: string; end: string }) => void;
   setReducedMotion: (b: boolean) => void;
+  setTheme: (theme: "light" | "dark") => void;
+  setImpeccable: (patch: Partial<ImpeccableState>) => void;
   reset: () => void;
 }
 
@@ -32,6 +41,8 @@ const DEFAULT_SETTINGS = {
   ambient: { intensity: "lively" as AmbientIntensity, cursorVignette: true },
   accent: { start: "#6C5CE7", end: "#45B7FF" },
   reducedMotion: false,
+  theme: "dark" as const,
+  impeccable: { panelOpen: false, agentId: "opencode" },
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -46,6 +57,8 @@ export const useSettingsStore = create<SettingsState>()(
       setAmbient: (a) => set((s) => ({ ambient: { ...s.ambient, ...a } })),
       setAccent: (accent) => set({ accent }),
       setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+      setTheme: (theme) => set({ theme }),
+      setImpeccable: (patch) => set((s) => ({ impeccable: { ...s.impeccable, ...patch } })),
       reset: () => set(DEFAULT_SETTINGS),
     }),
     {
@@ -57,6 +70,8 @@ export const useSettingsStore = create<SettingsState>()(
         ambient: state.ambient,
         accent: state.accent,
         reducedMotion: state.reducedMotion,
+        theme: state.theme,
+        impeccable: { agentId: state.impeccable.agentId },
       }),
     }
   )

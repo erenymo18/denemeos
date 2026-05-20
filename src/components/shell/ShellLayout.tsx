@@ -9,7 +9,7 @@ import { StatusTray } from "./StatusTray";
 import { QuickSettings } from "./QuickSettings";
 import { Dock } from "@/components/dock/Dock";
 import { DesktopSurface } from "@/components/desktop/DesktopSurface";
-import { DesktopIconGrid } from "@/components/desktop/DesktopIconGrid";
+import { DesktopSpace } from "@/components/spaces/DesktopSpace";
 import { WindowLayer } from "@/components/wm/WindowLayer";
 import { useWindowStore } from "@/store/window-store";
 import { useSettingsStore } from "@/store/settings-store";
@@ -36,12 +36,18 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
   const minimizeAll = useWindowStore((s) => s.minimizeAll);
   const setMode = useWindowStore((s) => s.setMode);
   const accent = useSettingsStore((s) => s.accent);
+  const theme = useSettingsStore((s) => s.theme ?? "dark");
 
   // Sync accent to CSS vars
   useEffect(() => {
     document.documentElement.style.setProperty("--accent-start", accent.start);
     document.documentElement.style.setProperty("--accent-end", accent.end);
   }, [accent]);
+
+  // Sync theme to DOM
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -178,7 +184,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
       {!booting && (
         <>
           <DesktopSurface>
-            <DesktopIconGrid />
+            <DesktopSpace />
             <WindowLayer />
           </DesktopSurface>
 
