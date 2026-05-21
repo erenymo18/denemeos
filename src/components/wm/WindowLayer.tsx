@@ -6,6 +6,11 @@ import { WindowFrame } from "./WindowFrame";
 import { SpacePlaceholder } from "@/components/shell/SpacePlaceholder";
 import { SettingsWindow } from "@/components/spaces/SettingsWindow";
 import { GenesisSpace } from "@/components/spaces/GenesisSpace";
+import { WorkspaceSpace } from "@/components/spaces/WorkspaceSpace";
+import { DashboardSpace } from "@/components/spaces/DashboardSpace";
+import { ConsoleSpace } from "@/components/spaces/ConsoleSpace";
+import { NotesSpace } from "@/components/spaces/NotesSpace";
+import { DesignSpace } from "@/components/spaces/DesignSpace";
 import { SPACE_BY_ID } from "@/lib/spaces";
 
 export function WindowLayer() {
@@ -30,9 +35,12 @@ function WindowContent({ window: win }: { window: WindowInstance }) {
     return <SettingsWindow />;
   }
 
-  if (win.spaceId === "genesis") {
-    return <GenesisSpace />;
-  }
+  if (win.spaceId === "genesis") return <GenesisSpace />;
+  if (win.spaceId === "workspace") return <WorkspaceSpace />;
+  if (win.spaceId === "dashboard") return <DashboardSpace />;
+  if (win.spaceId === "console") return <ConsoleSpace />;
+  if (win.spaceId === "notes") return <NotesSpace />;
+  if (win.spaceId === "design") return <DesignSpace />;
 
   const space = SPACE_BY_ID[win.spaceId];
   if (!space) return null;

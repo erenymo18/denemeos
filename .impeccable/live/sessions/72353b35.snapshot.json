@@ -1,0 +1,20 @@
+{
+  "id": "72353b35",
+  "phase": "variants_ready",
+  "pageUrl": "/",
+  "sourceFile": "src/components/dock/Dock.tsx",
+  "expectedVariants": 3,
+  "arrivedVariants": 0,
+  "visibleVariant": 0,
+  "paramValues": {},
+  "pendingEventSeq": null,
+  "pendingEvent": null,
+  "deliveryLease": null,
+  "checkpointRevision": 1,
+  "activeOwner": "28440bfd",
+  "sourceMarkers": {},
+  "fallbackMode": null,
+  "annotationArtifacts": [],
+  "diagnostics": [],
+  "updatedAt": "2026-05-20T22:01:31.236Z"
+}

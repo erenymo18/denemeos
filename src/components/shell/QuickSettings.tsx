@@ -54,6 +54,16 @@ export function QuickSettings({ open, onClose }: QuickSettingsProps) {
           onChange={(v) => settings.setDockPosition(v as DockPosition)}
         />
 
+        <SectionLabel>Theme</SectionLabel>
+        <ButtonGroup
+          options={[
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+          active={settings.theme ?? "dark"}
+          onChange={(v) => settings.setTheme(v as "light" | "dark")}
+        />
+
         <SectionLabel>Density</SectionLabel>
         <ButtonGroup
           options={[

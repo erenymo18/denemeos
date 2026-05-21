@@ -44,31 +44,37 @@ export function ImpeccablePanel() {
   return (
     <AnimatePresence>
       {panelOpen && (
-        <motion.div
-          ref={panelRef}
-          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            position: "fixed",
-            bottom: 80,
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 420,
-            maxHeight: "70vh",
-            background: "rgba(11, 11, 18, 0.92)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "var(--radius-xl)",
-            boxShadow: "0 16px 48px rgba(0, 0, 0, 0.5)",
-            zIndex: 950,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
+        <div style={{
+          position: "fixed",
+          bottom: 80,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+          zIndex: 950,
+          pointerEvents: "none",
+        }}>
+          <motion.div
+            ref={panelRef}
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              width: 420,
+              maxHeight: "70vh",
+              background: "rgba(11, 11, 18, 0.92)",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+              borderRadius: "var(--radius-xl)",
+              boxShadow: "0 16px 48px rgba(0, 0, 0, 0.5)",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              pointerEvents: "auto",
+            }}
+          >
           {/* Header */}
           <div style={{
             padding: "12px 16px",
@@ -301,7 +307,8 @@ export function ImpeccablePanel() {
               </div>
             )}
           </div>
-        </motion.div>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );

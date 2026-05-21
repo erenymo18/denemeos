@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ShellLayout } from "@/components/shell/ShellLayout";
+import { ImpeccableLiveProvider } from "@/components/impeccable/ImpeccableLiveProvider";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body className={`${inter.variable} ${jetbrains.variable}`}>
         <ShellLayout>{children}</ShellLayout>
+        <ImpeccableLiveProvider />
       </body>
     </html>
   );

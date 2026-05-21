@@ -64,10 +64,12 @@ export function WindowFrame({ window: win, children }: WindowFrameProps) {
         display: win.minimized ? "none" : "flex",
         flexDirection: "column",
         borderRadius: "var(--radius-lg)",
-        border: `1px solid ${isFocused ? "var(--window-chrome-border)" : "var(--border-subtle)"}`,
-        boxShadow: isFocused ? "var(--window-shadow)" : "0 8px 32px rgba(0,0,0,0.3)",
+        border: `1px solid ${isFocused ? "var(--window-chrome-border)" : "var(--glass-border)"}`,
+        boxShadow: isFocused ? "var(--window-shadow)" : "var(--glass-shadow)",
+        backdropFilter: "blur(var(--glass-blur))",
+        WebkitBackdropFilter: "blur(var(--glass-blur))",
         overflow: "hidden",
-        background: "var(--bg-base)",
+        background: "var(--glass-bg)",
       }}
     >
       {/* Chrome / title bar */}

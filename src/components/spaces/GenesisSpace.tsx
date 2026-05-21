@@ -19,6 +19,8 @@ import {
   type AgentSlot,
 } from "@/store/genesis-store";
 import { seedAIOSPlan } from "@/lib/genesis-seed";
+import { Sparkles } from "lucide-react";
+import { useDockContextStore } from "@/store/dock-context-store";
 
 // ── Design tokens ────────────────────────────────────────────────────────────
 
@@ -541,6 +543,26 @@ export function GenesisSpace() {
     activePlanId ? (plans[activePlanId] ?? null) : null;
   const activeNode: NodeData | null =
     activeNodeId ? (nodes[activeNodeId] ?? null) : null;
+
+  // Dock context register — Transform button için
+  const registerContext = useDockContextStore((s) => s.registerContext);
+  const unregisterContext = useDockContextStore((s) => s.unregisterContext);
+  useEffect(() => {
+    registerContext({
+      spaceId: "genesis",
+      label: "Genesis Aracı",
+      icon: Sparkles,
+      renderPopover: () => (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <p style={{ fontSize: 11, color: "var(--text-secondary)", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>
+            AI Komut paneli yakında bu butona bağlanacak.
+            Şimdilik komut çubuğu canvas&apos;ın altında duruyor.
+          </p>
+        </div>
+      ),
+    });
+    return () => unregisterContext("genesis");
+  }, [registerContext, unregisterContext]);
 
   // Auto-expand root node when a plan becomes active
   useEffect(() => {
