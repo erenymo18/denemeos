@@ -50,7 +50,7 @@ export function WidgetCanvas() {
             opacity: 0.4,
           }}
         >
-          Widget Yok — Dock'tan Ekle
+          {"Widget Yok — Dock'tan Ekle"}
         </div>
       )}
       {list.map((w) => {

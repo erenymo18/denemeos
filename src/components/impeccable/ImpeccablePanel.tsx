@@ -9,7 +9,7 @@ import { useImpeccableSession } from "./useImpeccableSession";
 export function ImpeccablePanel() {
   const panelOpen = useSettingsStore((s) => s.impeccable.panelOpen);
   const setImpeccable = useSettingsStore((s) => s.setImpeccable);
-  const agentId = useSettingsStore((s) => s.impeccable.agentId);
+  const profile = useSettingsStore((s) => s.impeccable.profile);
 
   const {
     pickMode,
@@ -98,7 +98,7 @@ export function ImpeccablePanel() {
 
             {/* Agent selector */}
             <select
-              value={agentId}
+              value={profile}
               onChange={(e) => handleSetAgent(e.target.value)}
               style={{
                 background: "rgba(255, 255, 255, 0.06)",

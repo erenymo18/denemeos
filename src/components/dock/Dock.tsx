@@ -1,22 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Paintbrush, Crosshair, X, Loader2, Check, Sparkles, Search } from "lucide-react";
+import { Paintbrush, Sparkles, Search, X, Brain, Terminal, Atom, Code } from "lucide-react";
 import { useSettingsStore, type DockPosition } from "@/store/settings-store";
 import { useWindowStore } from "@/store/window-store";
 import { NavZone } from "./NavZone";
 import { TransformButton } from "./TransformButton";
-import type { AgentInfo } from "@/lib/impeccable/agent-defs";
-
-interface SelectedElement {
-  id: string;
-  label: string;
-  classes: string;
-  tag: string;
-  text: string;
-  outerHTML: string;
-}
+import { ImpeccablePanel } from "@/components/impeccable/ImpeccablePanel";
+import type { SpaceId } from "@/lib/spaces";
 
 export function Dock() {
   const position = useSettingsStore((s) => s.dock.position);
@@ -24,143 +16,12 @@ export function Dock() {
   const posStyle = getDockPositionStyle(position);
   const bringSpaceToFront = useWindowStore((s) => s.bringSpaceToFront);
 
-  const panelOpen = useSettingsStore((s) => s.impeccable.panelOpen);
-  const agentId = useSettingsStore((s) => s.impeccable.agentId);
-  const setImpeccable = useSettingsStore((s) => s.setImpeccable);
-
   const [expanded, setExpanded] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [persona, setPersona] = useState<"wizard" | "robot">("robot");
 
-  // Impeccable session state
-  const [pickMode, setPickMode] = useState(false);
-  const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null);
-  const [generating, setGenerating] = useState(false);
-  const [generatedText, setGeneratedText] = useState("");
-  const [variants, setVariants] = useState<string[]>([]);
-  const [activeVariant, setActiveVariant] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [agents, setAgents] = useState<AgentInfo[]>([]);
-
-  // Fetch agents on mount
-  useEffect(() => {
-    fetch("/api/design/agents")
-      .then((r) => r.json())
-      .then((data) => setAgents(data.agents ?? []))
-      .catch(() => setAgents([]));
-  }, []);
-
-  // Sync pick mode from live.js
-  useEffect(() => {
-    const btn = document.getElementById("impeccable-live-pick-toggle");
-    if (!btn) return;
-    function sync() {
-      setPickMode(btn?.getAttribute("data-active") === "true");
-    }
-    const observer = new MutationObserver(sync);
-    observer.observe(btn, { attributes: true, attributeFilter: ["data-active"] });
-    sync();
-    return () => observer.disconnect();
-  }, []);
-
-  // Poll for selected element
-  useEffect(() => {
-    if (!pickMode) return;
-    const interval = setInterval(() => {
-      const el = (window as any).__AIOS_LIVE__?.getCurrentElement?.();
-      if (el) {
-        setSelectedElement({
-          id: el.id || "",
-          label: el.label || `${el.tag}${el.classes ? "." + el.classes.split(" ").slice(0, 2).join(".") : ""}`,
-          classes: el.classes || "",
-          tag: el.tag || "",
-          text: (el.text || "").slice(0, 80),
-          outerHTML: el.outerHTML || "",
-        });
-      }
-    }, 300);
-    return () => clearInterval(interval);
-  }, [pickMode]);
-
-  const handlePick = useCallback(() => {
-    (window as any).__AIOS_LIVE__?.pick?.();
-  }, []);
-
-  const handleGenerate = useCallback(async () => {
-    if (!selectedElement || !prompt.trim()) return;
-    setGenerating(true);
-    setError(null);
-    setGeneratedText("");
-    setVariants([]);
-    try {
-      const res = await fetch("/api/design/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          agentId,
-          prompt: buildPrompt(selectedElement, prompt),
-          cwd: process.cwd(),
-        }),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-      const reader = res.body?.getReader();
-      if (!reader) throw new Error("No response body");
-      const decoder = new TextDecoder();
-      let buffer = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].startsWith("event: ")) {
-            const event = lines[i].slice(7);
-            const dataLine = lines[i + 1];
-            if (dataLine?.startsWith("data: ")) {
-              try {
-                const data = JSON.parse(dataLine.slice(6));
-                if (event === "text_delta" && data.delta) {
-                  setGeneratedText((prev) => prev + data.delta);
-                } else if (event === "error" && data.message) {
-                  setError(data.message);
-                } else if (event === "complete") {
-                  setVariants(parseVariants(data.text));
-                }
-              } catch { /* skip */ }
-            }
-          }
-        }
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setGenerating(false);
-    }
-  }, [agentId, selectedElement, prompt]);
-
-  const handleAccept = useCallback(async () => {
-    if (variants.length === 0) return;
-    try {
-      const res = await fetch("/api/design/accept", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: selectedElement?.id || "session",
-          variant: activeVariant + 1,
-          cwd: process.cwd(),
-        }),
-      });
-      const data = await res.json();
-      if (data.error) setError(data.error);
-      else { setVariants([]); setGeneratedText(""); }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  }, [variants, activeVariant, selectedElement]);
+  const panelOpen = useSettingsStore((s) => s.impeccable.panelOpen);
+  const setImpeccable = useSettingsStore((s) => s.setImpeccable);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,419 +42,198 @@ export function Dock() {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 6,
+        gap: 8,
       } as React.CSSProperties}
     >
-      {/* Impeccable Panel — expands above dock */}
-      <AnimatePresence>
-        {panelOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              width: 380,
-              background: "rgba(11, 11, 18, 0.92)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
-              borderRadius: "var(--radius-xl)",
-              boxShadow: "0 16px 48px rgba(0, 0, 0, 0.5)",
-              overflow: "hidden",
-            }}
-          >
-            {/* Header */}
-            <div style={{
-              padding: "8px 12px",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}>
-              <Paintbrush size={12} style={{ color: "var(--accent-start)" }} />
-              <span style={{
-                flex: 1,
-                fontSize: 10,
-                fontWeight: 600,
-                fontFamily: "var(--font-mono)",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                color: "var(--text-primary)",
-              }}>
-                Impeccable
-              </span>
-              <select
-                value={agentId}
-                onChange={(e) => setImpeccable({ agentId: e.target.value })}
-                style={{
-                  background: "rgba(255, 255, 255, 0.06)",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                  borderRadius: 4,
-                  padding: "1px 4px",
-                  fontSize: 10,
-                  color: "var(--text-secondary)",
-                  fontFamily: "var(--font-mono)",
-                }}
-              >
-                {agents.map((a) => (
-                  <option key={a.id} value={a.id} disabled={!a.available}>
-                    {a.name}{a.available ? "" : " (not installed)"}
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={() => setImpeccable({ panelOpen: false })}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "var(--text-tertiary)",
-                  cursor: "pointer",
-                  padding: 2,
-                }}
-              >
-                <X size={12} />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div style={{ padding: 10, maxHeight: 340, overflow: "auto" }}>
-              {/* Pick row */}
-              <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-                <button
-                  onClick={handlePick}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    padding: "4px 10px",
-                    borderRadius: "var(--radius-full)",
-                    border: "1px solid",
-                    borderColor: pickMode ? "rgba(120, 102, 255, 0.5)" : "rgba(255, 255, 255, 0.08)",
-                    background: pickMode ? "rgba(120, 102, 255, 0.15)" : "rgba(255, 255, 255, 0.04)",
-                    color: pickMode ? "#c4b5fd" : "var(--text-secondary)",
-                    cursor: "pointer",
-                    fontSize: 10,
-                    fontFamily: "var(--font-mono)",
-                  }}
-                >
-                  <Crosshair size={10} />
-                  {pickMode ? "Pick" : "Pick"}
-                </button>
-                {selectedElement && (
-                  <span style={{
-                    flex: 1,
-                    fontSize: 10,
-                    fontFamily: "var(--font-mono)",
-                    color: "var(--text-tertiary)",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    alignSelf: "center",
-                  }}>
-                    {selectedElement.label}
-                  </span>
-                )}
-              </div>
-
-              {/* Prompt */}
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Describe the change..."
-                rows={2}
-                style={{
-                  width: "100%",
-                  background: "rgba(255, 255, 255, 0.04)",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "6px 10px",
-                  fontSize: 11,
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  resize: "none",
-                  outline: "none",
-                  boxSizing: "border-box",
-                }}
-              />
-
-              {/* Generate */}
-              <button
-                onClick={handleGenerate}
-                disabled={generating || !prompt.trim() || !selectedElement}
-                style={{
-                  marginTop: 6,
-                  width: "100%",
-                  padding: "6px 12px",
-                  borderRadius: "var(--radius-full)",
-                  border: "none",
-                  background: (generating || !prompt.trim() || !selectedElement)
-                    ? "rgba(255, 255, 255, 0.06)"
-                    : "var(--accent-gradient)",
-                  color: (generating || !prompt.trim() || !selectedElement)
-                    ? "var(--text-tertiary)"
-                    : "white",
-                  cursor: (generating || !prompt.trim() || !selectedElement) ? "not-allowed" : "pointer",
-                  fontSize: 11,
-                  fontWeight: 600,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 4,
-                }}
-              >
-                {generating ? <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} /> : null}
-                {generating ? "Generating..." : "Generate"}
-              </button>
-
-              {/* Error */}
-              {error && (
-                <div style={{
-                  marginTop: 6,
-                  padding: "4px 8px",
-                  borderRadius: "var(--radius-md)",
-                  background: "rgba(239, 68, 68, 0.1)",
-                  border: "1px solid rgba(239, 68, 68, 0.2)",
-                  fontSize: 10,
-                  color: "var(--status-error)",
-                }}>
-                  {error}
-                </div>
-              )}
-
-              {/* Output */}
-              {generatedText && (
-                <div style={{
-                  marginTop: 6,
-                  padding: 8,
-                  background: "rgba(0, 0, 0, 0.3)",
-                  borderRadius: "var(--radius-md)",
-                  fontSize: 10,
-                  fontFamily: "var(--font-mono)",
-                  color: "var(--text-secondary)",
-                  maxHeight: 120,
-                  overflow: "auto",
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                }}>
-                  {generatedText}
-                </div>
-              )}
-
-              {/* Variants */}
-              {variants.length > 0 && (
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
-                    {variants.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setActiveVariant(i)}
-                        style={{
-                          flex: 1,
-                          padding: "4px 0",
-                          borderRadius: "var(--radius-md)",
-                          border: "1px solid",
-                          borderColor: i === activeVariant ? "var(--accent-start)" : "rgba(255, 255, 255, 0.08)",
-                          background: i === activeVariant ? "rgba(108, 92, 231, 0.15)" : "transparent",
-                          color: i === activeVariant ? "var(--accent-start)" : "var(--text-tertiary)",
-                          cursor: "pointer",
-                          fontSize: 10,
-                          fontFamily: "var(--font-mono)",
-                        }}
-                      >
-                        V{i + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    onClick={handleAccept}
-                    style={{
-                      width: "100%",
-                      padding: "6px 12px",
-                      borderRadius: "var(--radius-full)",
-                      border: "none",
-                      background: "rgba(16, 185, 129, 0.15)",
-                      color: "var(--status-success)",
-                      cursor: "pointer",
-                      fontSize: 11,
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 4,
-                    }}
-                  >
-                    <Check size={12} />
-                    Accept
-                  </button>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Dock Bar */}
-      <div style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "6px 12px",
-        background: "rgba(11, 11, 18, 0.72)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderRadius: "var(--radius-xl)",
-        border: "1px solid rgba(255, 255, 255, 0.08)",
-        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.45)",
-      }}>
+      <motion.div
+        layout
+        transition={{ type: "spring", stiffness: 200, damping: 25 }}
+        className="glass-level-2"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          padding: "8px 18px",
+          borderRadius: expanded ? "24px" : "var(--radius-full)",
+          transition: "border-radius 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+        }}
+      >
         <NavZone />
+        
         <Separator />
+
+        {/* Agent Cells Zone */}
+        <AgentZone bringSpaceToFront={bringSpaceToFront} />
+
+        <Separator />
+
+        {/* AI Assistant */}
         <div style={{ display: "flex", alignItems: "center", position: "relative" }}>
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            aria-label="AI Assistant"
-            title="AI Assistant"
             style={{
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               borderRadius: "50%",
               background: "var(--accent-gradient)",
               color: "white",
               display: "grid",
               placeItems: "center",
-              boxShadow: "0 4px 12px rgba(255, 114, 6, 0.3)",
+              boxShadow: "0 0 20px rgba(255, 114, 6, 0.4)",
               cursor: "pointer",
               border: "none",
               zIndex: 10,
-              transition: "transform 0.2s ease",
+              transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = "scale(1.1) rotate(5deg)";
+              e.currentTarget.style.boxShadow = "0 0 28px rgba(255, 114, 6, 0.6)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "scale(1) rotate(0deg)";
+              e.currentTarget.style.boxShadow = "0 0 20px rgba(255, 114, 6, 0.4)";
+            }}
           >
-            {expanded ? <X size={16} /> : <Sparkles size={16} />}
+            {expanded ? <X size={18} /> : <Sparkles size={18} />}
           </button>
           <AnimatePresence>
             {expanded && isHorizontal && (
               <motion.form
                 onSubmit={handleSubmit}
-                initial={{ width: 0, opacity: 0, marginLeft: 0 }}
-                animate={{ width: 280, opacity: 1, marginLeft: 8 }}
-                exit={{ width: 0, opacity: 0, marginLeft: 0 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ width: 0, opacity: 0, scale: 0.9 }}
+                animate={{ width: 340, opacity: 1, scale: 1, marginLeft: 12 }}
+                exit={{ width: 0, opacity: 0, scale: 0.9, marginLeft: 0 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  background: "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid var(--border-default)",
+                  background: "rgba(255, 255, 255, 0.03)",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
                   borderRadius: "var(--radius-full)",
-                  height: 32,
+                  height: 38,
                   overflow: "hidden",
+                  boxShadow: "inset 0 1px 2px rgba(255, 255, 255, 0.05)",
                 }}
               >
-                <div style={{ display: "flex", gap: 2, paddingLeft: 6, paddingRight: 6, borderRight: "1px solid var(--border-subtle)" }}>
-                  <button
+                <div style={{ display: "flex", gap: 4, paddingLeft: 8, paddingRight: 8, borderRight: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                  <motion.button
                     type="button"
                     onClick={() => setPersona("wizard")}
-                    title="Wizard Mode"
+                    whileHover={{ scale: 1.15 }}
+                    whileTap={{ scale: 0.9 }}
                     style={{
-                      width: 22,
-                      height: 22,
+                      width: 24,
+                      height: 24,
                       borderRadius: "50%",
                       display: "grid",
                       placeItems: "center",
-                      background: persona === "wizard" ? "rgba(255, 255, 255, 0.12)" : "transparent",
+                      background: persona === "wizard" ? "rgba(255, 255, 255, 0.08)" : "transparent",
                       border: "none",
                       cursor: "pointer",
-                      fontSize: 11,
+                      fontSize: 12,
+                      transition: "background 0.2s",
                     }}
+                    title="Wizard Mode"
                   >
                     🧙‍♂️
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
                     onClick={() => setPersona("robot")}
-                    title="AI Mode"
+                    whileHover={{ scale: 1.15 }}
+                    whileTap={{ scale: 0.9 }}
                     style={{
-                      width: 22,
-                      height: 22,
+                      width: 24,
+                      height: 24,
                       borderRadius: "50%",
                       display: "grid",
                       placeItems: "center",
-                      background: persona === "robot" ? "rgba(255, 255, 255, 0.12)" : "transparent",
+                      background: persona === "robot" ? "rgba(255, 255, 255, 0.08)" : "transparent",
                       border: "none",
                       cursor: "pointer",
-                      fontSize: 11,
+                      fontSize: 12,
+                      transition: "background 0.2s",
                     }}
+                    title="Robot Mode"
                   >
                     🤖
-                  </button>
+                  </motion.button>
                 </div>
                 <input
                   type="text"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder={persona === "wizard" ? "Ask the Wizard..." : "What is on your mind?"}
+                  placeholder={persona === "wizard" ? "Sihirbaza sor..." : "Aklından ne geçiyor?"}
                   style={{
                     flex: 1,
                     background: "transparent",
                     border: "none",
                     outline: "none",
-                    fontSize: 12,
+                    fontSize: "12px",
                     color: "var(--text-primary)",
-                    padding: "0 8px",
+                    padding: "0 12px",
                     height: "100%",
                   }}
                 />
-                <div style={{ display: "flex", gap: 2, paddingRight: 6 }}>
+                <div style={{ display: "flex", paddingRight: 8 }}>
                   <button
                     type="submit"
-                    title="Submit Prompt"
                     style={{
-                      width: 22,
-                      height: 22,
+                      width: 24,
+                      height: 24,
                       borderRadius: "50%",
                       display: "grid",
                       placeItems: "center",
                       background: "transparent",
                       border: "none",
                       cursor: "pointer",
-                      color: "var(--text-secondary)",
+                      color: "var(--accent-orange)",
                     }}
                   >
-                    <Search size={12} />
+                    <Search size={14} />
                   </button>
                 </div>
               </motion.form>
             )}
           </AnimatePresence>
         </div>
+
         <Separator />
-        {/* Paintbrush — toggles panel */}
-        <button
-          type="button"
-          onClick={() => setImpeccable({ panelOpen: !panelOpen })}
-          aria-label="Impeccable"
-          title="Impeccable Design"
-          style={{
-            width: 36, height: 36, borderRadius: "50%",
-            display: "grid", placeItems: "center",
-            cursor: "pointer", border: "none",
-            background: panelOpen
-              ? "linear-gradient(135deg, #7866ff, #a855f7)"
-              : "rgba(255,255,255,0.05)",
-            color: panelOpen ? "white" : "var(--text-secondary)",
-            boxShadow: panelOpen ? "0 0 18px rgba(120,102,255,0.45)" : "none",
-            transition: "all 0.25s cubic-bezier(0.16,1,0.3,1)",
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
-        >
-          <Paintbrush size={16} />
-        </button>
+
+        {/* Impeccable Panel Toggle */}
+        <div style={{ position: "relative" }}>
+          <ImpeccablePanel />
+          <button
+            type="button"
+            onClick={() => setImpeccable({ panelOpen: !panelOpen })}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              display: "grid",
+              placeItems: "center",
+              cursor: "pointer",
+              border: "none",
+              background: panelOpen ? "var(--accent-gradient)" : "rgba(255,255,255,0.05)",
+              color: panelOpen ? "white" : "var(--text-secondary)",
+              boxShadow: panelOpen ? "0 0 20px rgba(139, 92, 246, 0.4)" : "none",
+              transition: "all 0.3s ease",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = "scale(1.1)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "scale(1)";
+            }}
+          >
+            <Paintbrush size={16} />
+          </button>
+        </div>
+
         <Separator />
         <TransformButton />
-      </div>
+      </motion.div>
     </nav>
   );
 }
@@ -603,61 +243,184 @@ function Separator() {
     <div
       style={{
         width: 1,
-        height: 20,
-        background: "rgba(255,255,255,0.06)",
+        height: 24,
+        background: "rgba(255,255,255,0.08)",
         flexShrink: 0,
       }}
     />
   );
 }
 
+
+/* ─── Agent Cells Section ─── */
+
+interface AgentCellProps {
+  name: string;
+  role: string;
+  icon: React.ElementType;
+  glowColor: string;
+  status: "Active" | "Standby" | "Self";
+  onClick: () => void;
+}
+
+function AgentCell({ name, role, icon: Icon, glowColor, status, onClick }: AgentCellProps) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div
+      style={{ position: "relative" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <motion.button
+        type="button"
+        onClick={onClick}
+        whileHover={{ scale: 1.1, y: -2 }}
+        whileTap={{ scale: 0.95 }}
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: "50%",
+          display: "grid",
+          placeItems: "center",
+          background: hovered ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.02)",
+          border: `1px solid ${hovered ? glowColor : "rgba(255, 255, 255, 0.06)"}`,
+          color: hovered ? glowColor : "var(--text-secondary)",
+          cursor: "pointer",
+          transition: "border-color 0.3s ease, color 0.3s ease",
+          boxShadow: hovered ? `0 0 12px ${glowColor}40` : "none",
+        }}
+        title={`${name} (${status})`}
+      >
+        <Icon size={16} />
+      </motion.button>
+
+      {/* Pulsing indicator dot */}
+      <span
+        style={{
+          position: "absolute",
+          bottom: -2,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: 4,
+          height: 4,
+          borderRadius: "50%",
+          background: status === "Active" || status === "Self" ? glowColor : "var(--text-tertiary)",
+          boxShadow: status === "Active" || status === "Self" ? `0 0 6px ${glowColor}` : "none",
+          opacity: status === "Active" || status === "Self" ? 1 : 0.4,
+        }}
+      />
+
+      {/* Glass Tooltip */}
+      <AnimatePresence>
+        {hovered && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.15 }}
+            style={{
+              position: "absolute",
+              bottom: "100%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              marginBottom: 12,
+              padding: "8px 12px",
+              background: "rgba(10, 10, 18, 0.9)",
+              backdropFilter: "blur(24px)",
+              WebkitBackdropFilter: "blur(24px)",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+              borderRadius: "8px",
+              boxShadow: "0 10px 25px rgba(0,0,0,0.6)",
+              color: "white",
+              fontSize: "11px",
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+              zIndex: 1000,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: glowColor,
+                  boxShadow: `0 0 6px ${glowColor}`,
+                }}
+              />
+              {name}
+            </div>
+            <div style={{ color: "var(--text-secondary)", fontSize: "10px" }}>
+              {role} • {status}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function AgentZone({ bringSpaceToFront }: { bringSpaceToFront: (id: SpaceId) => void }) {
+  const agents = [
+    {
+      name: "Claude",
+      role: "Conductor",
+      icon: Terminal,
+      glowColor: "#F97316", // workspace / orange
+      status: "Active" as const,
+      onClick: () => bringSpaceToFront("genesis"),
+    },
+    {
+      name: "Gemini",
+      role: "System Analyst",
+      icon: Brain,
+      glowColor: "#B478FF", // genesis / purple
+      status: "Active" as const,
+      onClick: () => bringSpaceToFront("console"),
+    },
+    {
+      name: "Antigravity",
+      role: "Visual Architect",
+      icon: Atom,
+      glowColor: "#EC4899", // design / pink
+      status: "Self" as const,
+      onClick: () => bringSpaceToFront("design"),
+    },
+    {
+      name: "OpenCode",
+      role: "Refactoring Peer",
+      icon: Code,
+      glowColor: "#10B981", // dashboard / green
+      status: "Standby" as const,
+      onClick: () => bringSpaceToFront("workspace"),
+    },
+  ];
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      {agents.map((agent) => (
+        <AgentCell key={agent.name} {...agent} />
+      ))}
+    </div>
+  );
+}
+
 function getDockPositionStyle(position: DockPosition): React.CSSProperties {
   switch (position) {
     case "bottom":
-      return { bottom: 12, left: "50%", transform: "translateX(-50%)" };
+      return { bottom: 24, left: "50%", transform: "translateX(-50%)" };
     case "top":
-      return { top: 12, left: "50%", transform: "translateX(-50%)" };
+      return { top: 24, left: "50%", transform: "translateX(-50%)" };
     case "left":
-      return { left: 12, top: "50%", transform: "translateY(-50%)" };
+      return { left: 24, top: "50%", transform: "translateY(-50%)" };
     case "right":
-      return { right: 12, top: "50%", transform: "translateY(-50%)" };
+      return { right: 24, top: "50%", transform: "translateY(-50%)" };
     default:
-      return { bottom: 12, left: "50%", transform: "translateX(-50%)" };
+      return { bottom: 24, left: "50%", transform: "translateX(-50%)" };
   }
-}
-
-function buildPrompt(element: SelectedElement, userPrompt: string): string {
-  return `You are helping with a UI design task. The user has selected this element:
-
-\`\`\`html
-${element.outerHTML}
-\`\`\`
-
-Tag: ${element.tag}
-Classes: ${element.classes}
-Text: ${element.text}
-
-The user wants: ${userPrompt}
-
-Generate 3 variant JSX implementations. Each variant should be wrapped in:
-\`\`\`jsx
-<div data-impeccable-variant="N">
-  {/* variant content */}
-</div>
-\`\`\`
-
-Where N is 1, 2, or 3. Only output the variants, nothing else.`;
-}
-
-function parseVariants(text: string): string[] {
-  const regex = /<div\s+data-impeccable-variant="(\d+)">([\s\S]*?)<\/div>/g;
-  const variants: string[] = [];
-  let match;
-  while ((match = regex.exec(text)) !== null) {
-    variants.push(match[2].trim());
-  }
-  if (variants.length === 0 && text.trim()) {
-    variants.push(text.trim());
-  }
-  return variants;
 }

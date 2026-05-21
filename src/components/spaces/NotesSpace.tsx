@@ -88,7 +88,7 @@ export function NotesSpace() {
             }}
           >
             <span style={{ color: '#C678DD' }}>const</span> eventBus = <span style={{ color: '#C678DD' }}>new</span> <span style={{ color: '#E5C07B' }}>sovereign.EventBus</span>();<br/>
-            eventBus.<span style={{ color: '#61AFEF' }}>emit</span>(<span style={{ color: '#98C379' }}>'SPACE_TRANSITION'</span>, {'{'} from: <span style={{ color: '#98C379' }}>'notes'</span>, to: <span style={{ color: '#98C379' }}>'workspace'</span> {'}'});
+            eventBus.<span style={{ color: '#61AFEF' }}>emit</span>(<span style={{ color: '#98C379' }}>{"'SPACE_TRANSITION'"}</span>, {'{'} from: <span style={{ color: '#98C379' }}>{"'notes'"}</span>, to: <span style={{ color: '#98C379' }}>{"'workspace'"}</span> {'}'});
           </motion.div>
         </article>
       </div>

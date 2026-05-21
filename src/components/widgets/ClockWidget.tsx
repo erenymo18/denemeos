@@ -6,9 +6,14 @@ export function ClockWidget() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
+    const timer = setTimeout(() => {
+      setNow(new Date());
+    }, 0);
     const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(id);
+    };
   }, []);
 
   if (!now) return null;
@@ -17,9 +22,9 @@ export function ClockWidget() {
   const mm = String(now.getMinutes()).padStart(2, "0");
   const ss = String(now.getSeconds()).padStart(2, "0");
   const date = now.toLocaleDateString("tr-TR", {
-    weekday: "short",
+    weekday: "long",
     day: "numeric",
-    month: "short",
+    month: "long",
   });
 
   return (
@@ -31,31 +36,38 @@ export function ClockWidget() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 6,
-        padding: "16px 20px",
+        gap: 4,
+        padding: "12px",
         fontFamily: "var(--font-mono)",
       }}
     >
       <div
         style={{
-          fontSize: 32,
+          fontSize: 42,
           fontWeight: 700,
           color: "var(--text-primary)",
-          letterSpacing: "0.04em",
+          letterSpacing: "-0.02em",
           lineHeight: 1,
-          textShadow: "0 0 18px rgba(69,183,255,0.35)",
+          textShadow: "0 0 25px rgba(255, 114, 6, 0.2)",
+          display: "flex",
+          alignItems: "baseline",
         }}
       >
         {hh}:{mm}
-        <span style={{ fontSize: 16, opacity: 0.45, marginLeft: 4 }}>{ss}</span>
+        <span style={{ fontSize: 18, color: "var(--accent-orange)", opacity: 0.8, marginLeft: 6 }}>{ss}</span>
       </div>
       <div
         style={{
-          fontSize: 10,
+          fontSize: "9px",
           fontWeight: 600,
           color: "var(--text-tertiary)",
-          letterSpacing: "0.15em",
+          letterSpacing: "0.2em",
           textTransform: "uppercase",
+          marginTop: 4,
+          background: "rgba(255, 114, 6, 0.05)",
+          padding: "2px 10px",
+          borderRadius: "99px",
+          border: "1px solid rgba(255, 114, 6, 0.1)",
         }}
       >
         {date}

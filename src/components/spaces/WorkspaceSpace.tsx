@@ -1,10 +1,9 @@
 "use client";
 
-import { LayoutTemplate, Plus, Database, Terminal } from "lucide-react";
-import { motion, useDragControls } from "framer-motion";
+import { LayoutTemplate, Plus, Database } from "lucide-react";
+import { motion } from "framer-motion";
 
 export function WorkspaceSpace() {
-  const dragControls = useDragControls();
 
   return (
     <motion.div 

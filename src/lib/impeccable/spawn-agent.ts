@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { getAgentDef } from "./agent-defs";
+import { getAgentDef, resolveOnPath } from "./agent-defs";
 
 export interface SpawnAgentOptions {
   agentId: string;
@@ -17,6 +17,9 @@ export function spawnAgent(options: SpawnAgentOptions): SpawnAgentResult {
   const def = getAgentDef(options.agentId);
   if (!def) throw new Error(`Unknown agent: ${options.agentId}`);
 
+  const resolvedBin = resolveOnPath(def.bin);
+  if (!resolvedBin) throw new Error(`Binary not found: ${def.bin}`);
+
   const args = def.buildArgs({ model: options.model });
   if (options.extraArgs) {
     if (def.promptViaStdin && args[args.length - 1] === "-") {
@@ -28,11 +31,11 @@ export function spawnAgent(options: SpawnAgentOptions): SpawnAgentResult {
 
   const env = { ...process.env, ...(def.env || {}) };
 
-  const child = spawn(def.bin, args, {
+  const child = spawn(resolvedBin, args, {
     env,
     stdio: [def.promptViaStdin ? "pipe" : "ignore", "pipe", "pipe"],
     cwd: options.cwd || process.cwd(),
-    shell: false,
+    shell: process.platform === "win32",
     windowsVerbatimArguments: process.platform === "win32",
   });
 

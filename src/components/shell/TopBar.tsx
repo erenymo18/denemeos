@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Command } from "lucide-react";
+import { Bell, Command, User } from "lucide-react";
 import { useSpaceStore } from "@/store/space-store";
 import { SPACE_BY_ID } from "@/lib/spaces";
 
@@ -16,88 +16,95 @@ export function TopBar({ onOpenPalette }: TopBarProps) {
     <header
       style={{
         height: "var(--topbar-height)",
-        background: "var(--bg-base)",
-        borderBottom: "1px solid var(--border-default)",
+        background: "rgba(2, 2, 5, 0.2)",
+        backdropFilter: "blur(8px)",
+        borderBottom: "1px solid var(--border-subtle)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 18px",
+        padding: "0 24px",
         gap: 16,
+        position: "relative",
+        zIndex: 40,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-        <span
-          aria-hidden
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: "var(--radius-full)",
-            background: space.glowVar,
-            boxShadow: `0 0 10px ${space.glowVar}`,
-          }}
-        />
-        <span style={{ fontSize: "var(--text-base)", fontWeight: 500, color: "var(--text-primary)" }}>
-          {space.label}
-        </span>
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--text-tertiary)", fontFamily: "var(--font-mono)", letterSpacing: "0.06em" }}>
-          / {space.tagline}
-        </span>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--accent-orange)", textTransform: "uppercase", letterSpacing: "0.15em" }}>
+              {space.label}
+            </span>
+            <span style={{ width: 1, height: 10, background: "var(--border-default)" }} />
+            <span style={{ fontSize: "10px", color: "var(--text-tertiary)", fontFamily: "var(--font-mono)", textTransform: "lowercase" }}>
+              {space.tagline}
+            </span>
+          </div>
+        </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <button
           type="button"
           onClick={onOpenPalette}
-          aria-label="Open command palette (Ctrl+K)"
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 8,
-            height: 30,
-            padding: "0 10px",
-            background: "var(--bg-surface)",
+            gap: 12,
+            height: 32,
+            padding: "0 12px",
+            background: "rgba(255, 255, 255, 0.03)",
             border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-md)",
             color: "var(--text-secondary)",
-            fontSize: "var(--text-xs)",
+            fontSize: "11px",
+            fontWeight: 500,
             cursor: "pointer",
-            transition: "border-color var(--duration-base) var(--ease-default)",
+            transition: "all 0.2s ease",
           }}
+          onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent-orange)"; e.currentTarget.style.color = "var(--text-primary)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border-default)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
         >
-          <Command size={12} strokeWidth={1.75} />
-          <span>Quick switch</span>
-          <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-tertiary)" }}>⌘K</span>
+          <Command size={14} />
+          <span style={{ letterSpacing: "0.02em" }}>Command Palette</span>
+          <div style={{ display: "flex", gap: 2, opacity: 0.5 }}>
+            <span style={{ background: "rgba(255,255,255,0.1)", padding: "1px 4px", borderRadius: 3 }}>⌘</span>
+            <span style={{ background: "rgba(255,255,255,0.1)", padding: "1px 4px", borderRadius: 3 }}>K</span>
+          </div>
         </button>
+
+        <div style={{ width: 1, height: 16, background: "var(--border-subtle)" }} />
 
         <button
           type="button"
-          aria-label="Notifications (none)"
-          disabled
           style={{
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             background: "transparent",
-            border: "1px solid var(--border-subtle)",
             borderRadius: "var(--radius-md)",
             display: "grid",
             placeItems: "center",
             color: "var(--text-tertiary)",
-            cursor: "not-allowed",
+            cursor: "pointer",
           }}
         >
-          <Bell size={13} strokeWidth={1.75} />
+          <Bell size={16} />
         </button>
 
         <div
-          aria-hidden
           style={{
-            width: 26,
-            height: 26,
-            borderRadius: "var(--radius-full)",
-            background: "var(--accent-gradient)",
-            opacity: 0.8,
+            width: 32,
+            height: 32,
+            borderRadius: "50%",
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--border-default)",
+            display: "grid",
+            placeItems: "center",
+            color: "var(--text-secondary)",
+            overflow: "hidden",
           }}
-        />
+        >
+          <User size={18} />
+        </div>
       </div>
     </header>
   );

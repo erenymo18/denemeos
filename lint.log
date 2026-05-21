@@ -1,0 +1,155 @@
+﻿
+> frontend@0.1.0 lint
+> eslint
+
+
+C:\AI OS\frontend\scripts\generate-variants.cjs
+  1:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\AI OS\frontend\src\app\layout.tsx
+  31:1  error  Synchronous scripts should not be used. See: https://nextjs.org/docs/messages/no-sync-scripts  @next/next/no-sync-scripts
+
+C:\AI OS\frontend\src\components\desktop\DesktopSurface.tsx
+  9:9  warning  'ambientIntensity' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\AI OS\frontend\src\components\dock\Dock.tsx
+  262:9   error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  370:69  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\AI OS\frontend\src\components\dock\TransformButton.tsx
+  27:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\dock\TransformButton.tsx:27:5
+  25 |   // Aktif space de─şi┼şince popover'─▒ kapat
+  26 |   useEffect(() => {
+> 27 |     setOpen(false);
+     |     ^^^^^^^ Avoid calling setState() directly within an effect
+  28 |   }, [effectiveSpace]);
+  29 |
+  30 |   // D─▒┼ş t─▒klama ÔåÆ kapat  react-hooks/set-state-in-effect
+
+C:\AI OS\frontend\src\components\shell\StatusTray.tsx
+  21:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\shell\StatusTray.tsx:21:5
+  19 |
+  20 |   useEffect(() => {
+> 21 |     setPos({ x: window.innerWidth - 200, y: 10 });
+     |     ^^^^^^ Avoid calling setState() directly within an effect
+  22 |   }, []);
+  23 |
+  24 |   const onMouseDown = useCallback((e: React.MouseEvent) => {  react-hooks/set-state-in-effect
+
+C:\AI OS\frontend\src\components\spaces\ConsoleSpace.tsx
+  40:15  warning  'now' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\AI OS\frontend\src\components\spaces\GenesisSpace.tsx
+    18:8   warning  'OrphanItem' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+    19:8   warning  'AgentSlot' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   512:10  warning  'copyMsg' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+   570:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\spaces\GenesisSpace.tsx:570:5
+  568 |   useEffect(() => {
+  569 |     if (!activePlan?.rootNodeId) return;
+> 570 |     setExpanded((prev) =>
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  571 |       prev.has(activePlan.rootNodeId)
+  572 |         ? prev
+  573 |         : new Set(prev).add(activePlan.rootNodeId)                                     react-hooks/set-state-in-effect
+   581:5   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\spaces\GenesisSpace.tsx:581:5
+  579 |     const parents = Object.keys(childrenIdx).filter((k) => nodes[k]);
+  580 |     if (!parents.length) return;
+> 581 |     setExpanded((prev) => {
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  582 |       let changed = false;
+  583 |       const next = new Set(prev);
+  584 |       for (const id of parents) {  react-hooks/set-state-in-effect
+   642:9   warning  'copyPlan' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+   678:9   warning  Expected an assignment or function call and instead saw an expression                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-expressions
+  1211:10  warning  'HudButton' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+
+C:\AI OS\frontend\src\components\spaces\NotesSpace.tsx
+  91:104  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  91:121  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  91:178  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  91:184  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  91:233  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  91:243  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\AI OS\frontend\src\components\spaces\WorkspaceSpace.tsx
+  3:42  warning  'Terminal' is defined but never used               @typescript-eslint/no-unused-vars
+  7:9   warning  'dragControls' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\AI OS\frontend\src\components\widgets\ClockWidget.tsx
+  9:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\widgets\ClockWidget.tsx:9:5
+   7 |
+   8 |   useEffect(() => {
+>  9 |     setNow(new Date());
+     |     ^^^^^^ Avoid calling setState() directly within an effect
+  10 |     const id = setInterval(() => setNow(new Date()), 1000);
+  11 |     return () => clearInterval(id);
+  12 |   }, []);  react-hooks/set-state-in-effect
+
+C:\AI OS\frontend\src\components\widgets\WidgetCanvas.tsx
+  53:28  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\AI OS\frontend\src\components\widgets\WidgetFrame.tsx
+  81:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\AI OS\frontend\src\components\widgets\WidgetFrame.tsx:81:5
+  79 |   const [mounted, setMounted] = useState(false);
+  80 |   useEffect(() => {
+> 81 |     setMounted(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  82 |   }, []);
+  83 |
+  84 |   return (  react-hooks/set-state-in-effect
+
+C:\AI OS\frontend\src\components\wm\WindowFrame.tsx
+    7:21  warning  'Columns2' is defined but never used  @typescript-eslint/no-unused-vars
+  169:37  warning  'focused' is defined but never used   @typescript-eslint/no-unused-vars
+
+Ô£û 30 problems (18 errors, 12 warnings)
+

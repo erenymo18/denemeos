@@ -11,10 +11,10 @@ export function SpacePlaceholder({ space }: SpacePlaceholderProps) {
   const Icon = space.icon;
   return (
     <motion.section
-      initial={{ opacity: 0, scale: 0.995 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 1.005 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       style={{
         width: "100%",
         height: "100%",
@@ -22,78 +22,105 @@ export function SpacePlaceholder({ space }: SpacePlaceholderProps) {
         placeItems: "center",
         position: "relative",
         overflow: "hidden",
-        background: `radial-gradient(circle at 50% 35%, rgba(${space.glowRgb}, 0.10), transparent 60%), var(--bg-base)`,
+        background: `radial-gradient(circle at 50% 35%, rgba(${space.glowRgb}, 0.15), transparent 70%), var(--bg-base)`,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20, maxWidth: 480, textAlign: "center", padding: "0 24px" }}>
-        <div
-          aria-hidden
+      <div style={{ 
+        display: "flex", 
+        flexDirection: "column", 
+        alignItems: "center", 
+        gap: 24, 
+        maxWidth: 480, 
+        textAlign: "center", 
+        padding: "0 24px",
+        position: "relative",
+        zIndex: 2
+      }}>
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
           style={{
-            width: 88,
-            height: 88,
-            borderRadius: "var(--radius-2xl)",
+            width: 100,
+            height: 100,
+            borderRadius: "32px",
             display: "grid",
             placeItems: "center",
-            background: "var(--bg-surface)",
-            border: "1px solid var(--border-default)",
+            background: "rgba(255, 255, 255, 0.03)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
             color: space.glowVar,
-            boxShadow: `0 0 40px rgba(${space.glowRgb}, 0.25), inset 0 0 24px rgba(${space.glowRgb}, 0.10)`,
+            boxShadow: `0 0 50px rgba(${space.glowRgb}, 0.3), inset 0 0 20px rgba(${space.glowRgb}, 0.1)`,
+            backdropFilter: "blur(10px)",
           }}
         >
-          <Icon size={36} strokeWidth={1.5} />
-        </div>
+          <Icon size={40} strokeWidth={1.5} />
+        </motion.div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <h1
             style={{
-              fontSize: "var(--text-2xl)",
-              fontWeight: 600,
+              fontSize: "32px",
+              fontWeight: 700,
               color: "var(--text-primary)",
-              letterSpacing: "-0.01em",
+              letterSpacing: "-0.02em",
+              textShadow: "0 0 30px rgba(255,255,255,0.1)"
             }}
           >
             {space.label}
           </h1>
           <p
             style={{
-              fontSize: "var(--text-sm)",
+              fontSize: "12px",
               color: "var(--text-secondary)",
               fontFamily: "var(--font-mono)",
-              letterSpacing: "0.06em",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              opacity: 0.8
             }}
           >
             {space.tagline}
           </p>
         </div>
 
-        <div
+        <motion.div
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.4 }}
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
-            padding: "8px 14px",
-            background: "var(--bg-surface)",
-            border: "1px solid var(--border-default)",
+            gap: 10,
+            padding: "10px 20px",
+            background: "rgba(255, 114, 6, 0.05)",
+            border: "1px solid rgba(255, 114, 6, 0.15)",
             borderRadius: "var(--radius-full)",
-            fontSize: "var(--text-xs)",
-            color: "var(--text-tertiary)",
+            fontSize: "10px",
+            color: "var(--accent-orange)",
             fontFamily: "var(--font-mono)",
-            letterSpacing: "0.06em",
+            letterSpacing: "0.15em",
+            fontWeight: 600
           }}
         >
-          <span style={{ width: 6, height: 6, borderRadius: "var(--radius-full)", background: space.glowVar, boxShadow: `0 0 8px ${space.glowVar}` }} />
-          STEP 2 · INCOMING
-        </div>
+          <span style={{ 
+            width: 6, 
+            height: 6, 
+            borderRadius: "50%", 
+            background: "var(--accent-orange)", 
+            boxShadow: "0 0 10px var(--accent-orange)" 
+          }} />
+          STATION_ACTIVE // {space.id.toUpperCase()}
+        </motion.div>
       </div>
 
+      {/* Decorative Grid */}
       <div
-        aria-hidden
         style={{
           position: "absolute",
-          inset: 24,
-          border: "1px dashed var(--border-subtle)",
-          borderRadius: "var(--radius-xl)",
-          pointerEvents: "none",
+          inset: 0,
+          backgroundImage: `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
+          backgroundSize: "40px 40px",
+          maskImage: "radial-gradient(circle at 50% 35%, black, transparent 80%)",
+          WebkitMaskImage: "radial-gradient(circle at 50% 35%, black, transparent 80%)",
         }}
       />
     </motion.section>

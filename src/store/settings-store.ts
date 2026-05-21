@@ -7,9 +7,29 @@ export type DockPosition = "bottom" | "left" | "right" | "top";
 export type Density = "compact" | "comfortable" | "spacious";
 export type AmbientIntensity = "off" | "subtle" | "lively";
 
+export interface ImpeccableSelectedElement {
+  outerHTML: string;
+  selector: string;
+  tag: string;
+  classes: string[];
+  id: string;
+  label: string;
+}
+
+export interface ImpeccableVariant {
+  id: number;
+  jsx: string;
+  accepted: boolean;
+}
+
 export interface ImpeccableState {
   panelOpen: boolean;
-  agentId: string;
+  pickMode: boolean;
+  selectedElement: ImpeccableSelectedElement | null;
+  userPrompt: string;
+  generating: boolean;
+  variants: ImpeccableVariant[];
+  profile: string;
 }
 
 export interface SettingsState {
@@ -42,7 +62,15 @@ const DEFAULT_SETTINGS = {
   accent: { start: "#6C5CE7", end: "#45B7FF" },
   reducedMotion: false,
   theme: "dark" as const,
-  impeccable: { panelOpen: false, agentId: "opencode" },
+  impeccable: {
+    panelOpen: false,
+    pickMode: false,
+    selectedElement: null,
+    userPrompt: "",
+    generating: false,
+    variants: [],
+    profile: "minimax",
+  },
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -71,7 +99,7 @@ export const useSettingsStore = create<SettingsState>()(
         accent: state.accent,
         reducedMotion: state.reducedMotion,
         theme: state.theme,
-        impeccable: { agentId: state.impeccable.agentId },
+        impeccable: { profile: state.impeccable.profile, panelOpen: false, pickMode: false, selectedElement: null, userPrompt: "", generating: false, variants: [] },
       }),
     }
   )

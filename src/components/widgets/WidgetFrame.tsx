@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { GripHorizontal } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { GripHorizontal, X } from "lucide-react";
 import { useWidgetsStore } from "@/store/widgets-store";
 import type { WidgetInstance } from "@/lib/widgets/types";
 
@@ -17,7 +17,9 @@ const GRID = 24;
 export function WidgetFrame({ widget, children, canvasRef }: Props) {
   const moveWidget = useWidgetsStore((s) => s.moveWidget);
   const bringToFront = useWidgetsStore((s) => s.bringToFront);
+  const removeWidget = useWidgetsStore((s) => s.removeWidget);
   const [dragging, setDragging] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const dragState = useRef<{
     startX: number;
     startY: number;
@@ -76,16 +78,21 @@ export function WidgetFrame({ widget, children, canvasRef }: Props) {
   // Initial mount animation
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
     <motion.div
       initial={mounted ? false : { scale: 0.85, opacity: 0 }}
       animate={{
-        scale: dragging ? 1.025 : 1,
+        scale: dragging ? 1.02 : 1,
         opacity: 1,
       }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
       style={{
         position: "absolute",
@@ -94,21 +101,82 @@ export function WidgetFrame({ widget, children, canvasRef }: Props) {
         width: widget.size.w,
         height: widget.size.h,
         zIndex: widget.zIndex,
-        background: "rgba(17,17,25,0.72)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
+        background: hovered || dragging ? "rgba(10, 10, 18, 0.35)" : "rgba(10, 10, 18, 0.15)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
         border: dragging
-          ? "1px solid rgba(180,120,255,0.4)"
-          : "1px solid rgba(255,255,255,0.08)",
-        borderRadius: 16,
+          ? "1px solid rgba(255, 114, 6, 0.25)"
+          : hovered
+          ? "1px solid rgba(255, 255, 255, 0.08)"
+          : "1px solid rgba(255, 255, 255, 0.04)",
+        borderRadius: 14,
         boxShadow: dragging
-          ? "0 24px 48px rgba(0,0,0,0.55), 0 0 32px rgba(180,120,255,0.18)"
-          : "0 8px 32px rgba(0,0,0,0.4)",
+          ? "0 20px 48px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 114, 6, 0.18)"
+          : hovered
+          ? "0 8px 24px rgba(0, 0, 0, 0.3)"
+          : "none",
         overflow: "hidden",
         userSelect: "none",
-        transition: "border-color 0.2s, box-shadow 0.2s",
+        transition: "background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease",
       }}
     >
+      {/* HUD corner brackets */}
+      <div style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        zIndex: 1,
+      }}>
+        {/* Top-Left */}
+        <div style={{
+          position: "absolute",
+          top: 6,
+          left: 6,
+          width: 8,
+          height: 8,
+          borderTop: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          borderLeft: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          boxShadow: hovered || dragging ? "0 0 5px var(--accent-orange)" : "none",
+          transition: "all 0.3s ease",
+        }} />
+        {/* Top-Right */}
+        <div style={{
+          position: "absolute",
+          top: 6,
+          right: 6,
+          width: 8,
+          height: 8,
+          borderTop: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          borderRight: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          boxShadow: hovered || dragging ? "0 0 5px var(--accent-orange)" : "none",
+          transition: "all 0.3s ease",
+        }} />
+        {/* Bottom-Left */}
+        <div style={{
+          position: "absolute",
+          bottom: 6,
+          left: 6,
+          width: 8,
+          height: 8,
+          borderBottom: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          borderLeft: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          boxShadow: hovered || dragging ? "0 0 5px var(--accent-orange)" : "none",
+          transition: "all 0.3s ease",
+        }} />
+        {/* Bottom-Right */}
+        <div style={{
+          position: "absolute",
+          bottom: 6,
+          right: 6,
+          width: 8,
+          height: 8,
+          borderBottom: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          borderRight: `1.5px solid ${hovered || dragging ? "var(--accent-orange)" : "rgba(255,255,255,0.15)"}`,
+          boxShadow: hovered || dragging ? "0 0 5px var(--accent-orange)" : "none",
+          transition: "all 0.3s ease",
+        }} />
+      </div>
+
       {/* Drag handle (top strip) */}
       <div
         onPointerDown={onPointerDown}
@@ -124,12 +192,52 @@ export function WidgetFrame({ widget, children, canvasRef }: Props) {
           alignItems: "center",
           justifyContent: "center",
           cursor: dragging ? "grabbing" : "grab",
-          color: "rgba(255,255,255,0.18)",
+          color: hovered || dragging ? "rgba(255, 114, 6, 0.4)" : "rgba(255,255,255,0.15)",
           zIndex: 2,
+          transition: "color 0.3s ease",
         }}
       >
         <GripHorizontal size={12} />
       </div>
+
+      {/* Close button - Only visible on hover */}
+      <AnimatePresence>
+        {hovered && !dragging && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              removeWidget(widget.id);
+            }}
+            style={{
+              position: "absolute",
+              top: 8,
+              right: 8,
+              width: 20,
+              height: 20,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "rgba(255, 114, 6, 0.15)",
+              border: "1px solid rgba(255, 114, 6, 0.3)",
+              borderRadius: "50%",
+              color: "#ff7206",
+              cursor: "pointer",
+              zIndex: 10,
+              boxShadow: "0 0 8px rgba(255, 114, 6, 0.2)",
+            }}
+            whileHover={{ 
+              background: "rgba(255, 114, 6, 0.25)",
+              boxShadow: "0 0 12px rgba(255, 114, 6, 0.4)",
+              scale: 1.1
+            }}
+          >
+            <X size={12} />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Widget content */}
       <div style={{ width: "100%", height: "100%", paddingTop: 16 }}>

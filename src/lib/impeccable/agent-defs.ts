@@ -106,7 +106,7 @@ function resolvePathDirs(): string[] {
   });
 }
 
-function resolveOnPath(bin: string): string | null {
+export function resolveOnPath(bin: string): string | null {
   const exts = process.platform === "win32"
     ? (process.env.PATHEXT || ".EXE;.CMD;.BAT").split(";")
     : [""];

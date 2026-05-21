@@ -1,0 +1,92 @@
+{
+  "id": "f037d847",
+  "phase": "completed",
+  "pageUrl": null,
+  "sourceFile": null,
+  "expectedVariants": 0,
+  "arrivedVariants": 3,
+  "visibleVariant": 2,
+  "paramValues": {
+    "expansion": 360,
+    "mode": "actions"
+  },
+  "pendingEventSeq": null,
+  "pendingEvent": null,
+  "deliveryLease": null,
+  "checkpointRevision": 14,
+  "activeOwner": "22decdd6",
+  "sourceMarkers": {},
+  "fallbackMode": null,
+  "annotationArtifacts": [],
+  "diagnostics": [
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 2
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 2
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 2
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 3
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 4
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 5
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 6
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 7
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 8
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 9
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 10
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 11
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 2
+    }
+  ],
+  "updatedAt": "2026-05-21T01:14:54.148Z"
+}

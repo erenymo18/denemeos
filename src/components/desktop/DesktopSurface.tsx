@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSettingsStore } from "@/store/settings-store";
+import { motion } from "framer-motion";
 
 export function DesktopSurface({ children }: { children: React.ReactNode }) {
   const cursorVignette = useSettingsStore((s) => s.ambient.cursorVignette);
@@ -57,77 +58,114 @@ export function DesktopSurface({ children }: { children: React.ReactNode }) {
       style={{
         position: "absolute",
         inset: 0,
-        background: "var(--desktop-bg-gradient)",
+        background: "#020205",
         overflow: "hidden",
-        transition: "opacity 0.5s ease",
-        opacity: idle ? "var(--ambient-idle-opacity)" : 1,
+        transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+        opacity: idle ? 0.6 : 1,
       }}
     >
-      {/* Cursor vignette radial light */}
-      {cursorVignette && ambientIntensity !== "off" && (
+      {/* Premium Liquid Glass Living Wallpaper */}
+      <div 
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `
+            radial-gradient(circle at 20% 30%, rgba(108, 92, 231, 0.08), transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(255, 114, 6, 0.06), transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.04), transparent 70%)
+          `,
+          zIndex: 0
+        }} 
+      />
+
+      {/* Atmospheric Scanlines & Noise */}
+      <div 
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(255,255,255,0.015) 1px, rgba(255,255,255,0.015) 2px)",
+          backgroundSize: "100% 3px",
+          pointerEvents: "none",
+          zIndex: 1,
+          opacity: 0.4
+        }} 
+      />
+
+      {/* Subtle Moving Light Aura */}
+      <motion.div
+        animate={{
+          scale: ambientIntensity === "off" ? 1 : [1, 1.1, 1],
+          opacity: ambientIntensity === "off" 
+            ? 0 
+            : ambientIntensity === "subtle" 
+            ? [0.1, 0.2, 0.1] 
+            : [0.3, 0.5, 0.3],
+          x: ambientIntensity === "off" ? 0 : [-20, 20, -20],
+          y: ambientIntensity === "off" ? 0 : [-20, 20, -20],
+        }}
+        transition={{ 
+          duration: ambientIntensity === "subtle" ? 20 : 10, 
+          repeat: Infinity, 
+          ease: "linear" 
+        }}
+        style={{
+          position: "absolute",
+          top: "20%",
+          left: "30%",
+          width: "40vw",
+          height: "40vw",
+          background: "radial-gradient(circle, rgba(180, 120, 255, 0.05), transparent 70%)",
+          filter: "blur(60px)",
+          zIndex: 0,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Technical HUD Frame */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 20,
+          border: "1px solid rgba(255,255,255,0.03)",
+          borderRadius: "var(--radius-xl)",
+          pointerEvents: "none",
+          zIndex: 2,
+        }}
+      >
+        {/* Corners */}
+        <div style={{ position: "absolute", top: -1, left: -1, width: 20, height: 20, borderTop: "2px solid var(--accent-orange)", borderLeft: "2px solid var(--accent-orange)", borderRadius: "12px 0 0 0", opacity: 0.6 }} />
+        <div style={{ position: "absolute", top: -1, right: -1, width: 20, height: 20, borderTop: "2px solid var(--accent-orange)", borderRight: "2px solid var(--accent-orange)", borderRadius: "0 12px 0 0", opacity: 0.6 }} />
+        <div style={{ position: "absolute", bottom: -1, left: -1, width: 20, height: 20, borderBottom: "2px solid var(--accent-orange)", borderLeft: "2px solid var(--accent-orange)", borderRadius: "0 0 0 12px", opacity: 0.6 }} />
+        <div style={{ position: "absolute", bottom: -1, right: -1, width: 20, height: 20, borderBottom: "2px solid var(--accent-orange)", borderRight: "2px solid var(--accent-orange)", borderRadius: "0 0 12px 0", opacity: 0.6 }} />
+
+        {/* HUD Data Labels */}
+        <div style={{ position: "absolute", top: 12, left: 24, display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--accent-orange)", boxShadow: "0 0 8px var(--accent-orange)" }} />
+          <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-secondary)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+            Neural_Shell // System_Live
+          </span>
+        </div>
+        <div style={{ position: "absolute", bottom: 12, right: 24, fontSize: 8, fontFamily: "var(--font-mono)", color: "var(--text-tertiary)", letterSpacing: "0.1em" }}>
+          AI_OS // CORE_VERSION_0.4.2_GENESIS
+        </div>
+      </div>
+
+      {/* Cursor Light Effect */}
+      {cursorVignette && (
         <div
           aria-hidden
           style={{
             position: "absolute",
             inset: 0,
             pointerEvents: "none",
-            background: "radial-gradient(600px circle at var(--cursor-x, 50%) var(--cursor-y, 50%), rgba(108, 92, 231, 0.04), transparent 60%)",
-            zIndex: 0,
+            background: "radial-gradient(500px circle at var(--cursor-x, 50%) var(--cursor-y, 50%), rgba(255, 114, 6, 0.03), transparent 65%)",
+            zIndex: 1,
           }}
         />
       )}
 
-      {/* Noise overlay (migrated from NoiseOverlay) */}
-      <svg
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          pointerEvents: "none",
-          opacity: ambientIntensity === "off" ? 0 : ambientIntensity === "subtle" ? 0.02 : 0.035,
-          mixBlendMode: "overlay",
-          zIndex: 1,
-        }}
-      >
-        <filter id="aios-noise">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#aios-noise)" />
-      </svg>
-
-      {/* HUD corners */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 2,
-        }}
-      >
-        {(["tl", "tr", "bl", "br"] as const).map((corner) => {
-          const base: React.CSSProperties = { position: "absolute", width: 18, height: 18, opacity: 0.45 };
-          const c: React.CSSProperties = (() => {
-            if (corner === "tl") return { top: 10, left: 10, borderTop: "1px solid var(--accent-end)", borderLeft: "1px solid var(--accent-end)" };
-            if (corner === "tr") return { top: 10, right: 10, borderTop: "1px solid var(--accent-end)", borderRight: "1px solid var(--accent-end)" };
-            if (corner === "bl") return { bottom: 10, left: 10, borderBottom: "1px solid var(--accent-end)", borderLeft: "1px solid var(--accent-end)" };
-            return { bottom: 10, right: 10, borderBottom: "1px solid var(--accent-end)", borderRight: "1px solid var(--accent-end)" };
-          })();
-          return <div key={corner} style={{ ...base, ...c }} />;
-        })}
-        <div style={{ position: "absolute", top: 14, left: 40, fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-tertiary)", letterSpacing: "0.12em" }}>
-          AIOS // DESKTOP
-        </div>
-        <div style={{ position: "absolute", bottom: 14, right: 40, fontSize: 9, fontFamily: "var(--font-mono)", color: "var(--text-tertiary)", letterSpacing: "0.12em" }}>
-          KERNEL_v0.2_OS
-        </div>
-      </div>
-
-      {/* Content (WindowLayer, DesktopIconGrid passed as children) */}
-      <div style={{ position: "relative", zIndex: 3, width: "100%", height: "100%" }}>
+      {/* Content Layer */}
+      <div style={{ position: "relative", zIndex: 10, width: "100%", height: "100%" }}>
         {children}
       </div>
     </div>

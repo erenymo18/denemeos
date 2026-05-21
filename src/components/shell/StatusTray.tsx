@@ -18,7 +18,10 @@ export function StatusTray({ onOpenQuickSettings }: StatusTrayProps) {
   const selfRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setPos({ x: window.innerWidth - 200, y: 10 });
+    const timer = setTimeout(() => {
+      setPos({ x: window.innerWidth - 200, y: 10 });
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const onMouseDown = useCallback((e: React.MouseEvent) => {

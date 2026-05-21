@@ -4,7 +4,7 @@ import { useRef, useCallback, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useWindowStore, type WindowInstance } from "@/store/window-store";
 import { SPACE_BY_ID } from "@/lib/spaces";
-import { Maximize2, Columns2, Move, Minus, X } from "lucide-react";
+import { Maximize2, Move, Minus, X } from "lucide-react";
 
 interface WindowFrameProps {
   window: WindowInstance;
@@ -25,7 +25,6 @@ export function WindowFrame({ window: win, children }: WindowFrameProps) {
     if (!isFocused) focus(win.id);
   }, [isFocused, focus, win.id]);
 
-  // Drag handling for window mode
   const handleDragStart = useCallback((e: React.PointerEvent) => {
     if (win.mode !== "window") return;
     e.preventDefault();
@@ -46,17 +45,23 @@ export function WindowFrame({ window: win, children }: WindowFrameProps) {
     window.addEventListener("pointerup", onUp);
   }, [win.mode, win.position, win.id, move]);
 
-  // Compute style based on mode
   const frameStyle = getFrameStyle(win);
 
   return (
     <motion.div
       ref={frameRef}
       layout
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, scale: 0.98, y: 10 }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
+        y: 0,
+        boxShadow: isFocused 
+          ? "0 35px 100px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 114, 6, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.05)" 
+          : "0 12px 45px rgba(0, 0, 0, 0.45)"
+      }}
+      exit={{ opacity: 0, scale: 0.98, y: 10 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       onPointerDown={handlePointerDown}
       style={{
         ...frameStyle,
@@ -64,91 +69,96 @@ export function WindowFrame({ window: win, children }: WindowFrameProps) {
         display: win.minimized ? "none" : "flex",
         flexDirection: "column",
         borderRadius: "var(--radius-lg)",
-        border: `1px solid ${isFocused ? "var(--window-chrome-border)" : "var(--glass-border)"}`,
-        boxShadow: isFocused ? "var(--window-shadow)" : "var(--glass-shadow)",
-        backdropFilter: "blur(var(--glass-blur))",
-        WebkitBackdropFilter: "blur(var(--glass-blur))",
+        border: isFocused 
+          ? "1px solid rgba(255, 114, 6, 0.45)" 
+          : "1px solid rgba(255, 255, 255, 0.06)",
+        backdropFilter: "blur(40px)",
+        WebkitBackdropFilter: "blur(40px)",
         overflow: "hidden",
-        background: "var(--glass-bg)",
+        background: isFocused ? "rgba(8, 8, 14, 0.85)" : "rgba(8, 8, 14, 0.7)",
+        transition: "border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease",
       }}
     >
       {/* Chrome / title bar */}
       <div
         onPointerDown={handleDragStart}
         style={{
-          height: "var(--window-chrome-height)",
-          minHeight: 36,
-          background: "var(--window-chrome-bg)",
-          borderBottom: "1px solid var(--border-subtle)",
+          height: 40,
+          background: isFocused 
+            ? "linear-gradient(90deg, rgba(255, 114, 6, 0.1), transparent)" 
+            : "rgba(255, 255, 255, 0.02)",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.04)",
           display: "flex",
           alignItems: "center",
-          padding: "0 10px",
-          gap: 8,
+          padding: "0 14px",
+          gap: 12,
           cursor: win.mode === "window" ? "grab" : "default",
           userSelect: "none",
         }}
       >
-        {/* Space icon */}
         {space && (
-          <span style={{ color: space.glowVar, display: "grid", placeItems: "center" }}>
-            <space.icon size={14} strokeWidth={1.75} />
+          <span style={{ 
+            color: isFocused ? "var(--accent-orange)" : "var(--text-tertiary)", 
+            display: "grid", 
+            placeItems: "center",
+            filter: isFocused ? "drop-shadow(0 0 5px var(--accent-orange))" : "none",
+            transition: "all 0.3s ease"
+          }}>
+            <space.icon size={16} strokeWidth={2} />
           </span>
         )}
 
-        {/* Title */}
         <span
           style={{
             flex: 1,
-            fontSize: "var(--text-xs)",
-            color: "var(--text-secondary)",
+            fontSize: "11px",
+            fontWeight: 700,
+            color: isFocused ? "var(--text-primary)" : "var(--text-secondary)",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
+            transition: "color 0.3s ease"
           }}
         >
           {title}
         </span>
 
-        {/* Mode buttons */}
-        <button
-          type="button"
-          onClick={() => setMode(win.id, "focused")}
-          aria-label="Focused mode"
-          title="Focused"
-          style={chromeBtn(win.mode === "focused")}
-        >
-          <Maximize2 size={11} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode(win.id, "tiled-left")}
-          aria-label="Tiled mode"
-          title="Tile"
-          style={chromeBtn(win.mode.startsWith("tiled"))}
-        >
-          <Columns2 size={11} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode(win.id, "window")}
-          aria-label="Window mode"
-          title="Window"
-          style={chromeBtn(win.mode === "window")}
-        >
-          <Move size={11} />
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <button
+            type="button"
+            onClick={() => setMode(win.id, "focused")}
+            style={chromeBtn(win.mode === "focused", isFocused)}
+          >
+            <Maximize2 size={12} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode(win.id, "window")}
+            style={chromeBtn(win.mode === "window", isFocused)}
+          >
+            <Move size={12} />
+          </button>
 
-        <div style={{ width: 1, height: 14, background: "var(--border-subtle)", margin: "0 2px" }} />
+          <div style={{ width: 1, height: 12, background: "rgba(255,255,255,0.1)", margin: "0 4px" }} />
 
-        <button type="button" onClick={() => minimize(win.id)} aria-label="Minimize" style={chromeBtn(false)}>
-          <Minus size={11} />
-        </button>
-        <button type="button" onClick={() => close(win.id)} aria-label="Close" style={chromeBtn(false)}>
-          <X size={11} />
-        </button>
+          <button type="button" onClick={() => minimize(win.id)} style={chromeBtn(false, isFocused)}>
+            <Minus size={12} />
+          </button>
+          <button 
+            type="button" 
+            onClick={() => close(win.id)} 
+            style={{
+              ...chromeBtn(false, isFocused),
+              color: isFocused ? "#EF4444" : "var(--text-tertiary)"
+            }}
+          >
+            <X size={12} />
+          </button>
+        </div>
       </div>
 
-      {/* Body */}
       <div style={{ flex: 1, overflow: "auto", position: "relative" }}>
         {children}
       </div>
@@ -156,37 +166,33 @@ export function WindowFrame({ window: win, children }: WindowFrameProps) {
   );
 }
 
-function chromeBtn(active: boolean): React.CSSProperties {
+function chromeBtn(active: boolean, focused: boolean): React.CSSProperties {
   return {
     background: active ? "rgba(255,255,255,0.08)" : "transparent",
     border: "none",
-    borderRadius: 4,
-    width: 22,
-    height: 22,
+    borderRadius: 6,
+    width: 26,
+    height: 26,
     display: "grid",
     placeItems: "center",
     cursor: "pointer",
-    color: active ? "var(--text-primary)" : "var(--text-tertiary)",
-    transition: "background 0.15s, color 0.15s",
+    color: active 
+      ? "var(--text-primary)" 
+      : focused 
+      ? "var(--text-secondary)" 
+      : "var(--text-tertiary)",
+    transition: "all 0.2s ease",
   };
 }
 
 function getFrameStyle(win: WindowInstance): React.CSSProperties {
   switch (win.mode) {
     case "focused":
-      return { position: "absolute", inset: 0 };
+      return { position: "absolute", inset: 12 };
     case "tiled-left":
-      return { position: "absolute", top: 0, left: 0, bottom: 0, width: "50%" };
+      return { position: "absolute", top: 12, left: 12, bottom: 12, width: "calc(50% - 18px)" };
     case "tiled-right":
-      return { position: "absolute", top: 0, right: 0, bottom: 0, width: "50%" };
-    case "tiled-tl":
-      return { position: "absolute", top: 0, left: 0, width: "50%", height: "50%" };
-    case "tiled-tr":
-      return { position: "absolute", top: 0, right: 0, width: "50%", height: "50%" };
-    case "tiled-bl":
-      return { position: "absolute", bottom: 0, left: 0, width: "50%", height: "50%" };
-    case "tiled-br":
-      return { position: "absolute", bottom: 0, right: 0, width: "50%", height: "50%" };
+      return { position: "absolute", top: 12, right: 12, bottom: 12, width: "calc(50% - 18px)" };
     case "window":
       return {
         position: "absolute",
@@ -196,6 +202,6 @@ function getFrameStyle(win: WindowInstance): React.CSSProperties {
         height: win.size.h,
       };
     default:
-      return { position: "absolute", inset: 0 };
+      return { position: "absolute", inset: 12 };
   }
 }

@@ -24,7 +24,10 @@ export function TransformButton() {
 
   // Aktif space değişince popover'ı kapat
   useEffect(() => {
-    setOpen(false);
+    const timer = setTimeout(() => {
+      setOpen(false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [effectiveSpace]);
 
   // Dış tıklama → kapat

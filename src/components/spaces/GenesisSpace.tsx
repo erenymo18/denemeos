@@ -15,8 +15,6 @@ import {
   type NodeStatus,
   type PlanMeta,
   type QATurn,
-  type OrphanItem,
-  type AgentSlot,
 } from "@/store/genesis-store";
 import { seedAIOSPlan } from "@/lib/genesis-seed";
 import { Sparkles } from "lucide-react";
@@ -509,7 +507,6 @@ export function GenesisSpace() {
   const [expanded, setExpanded]       = useState<Set<string>>(new Set());
   const [showOrphans, setShowOrphans] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [copyMsg, setCopyMsg]         = useState("");
   const [headerPos, setHeaderPos]     = useState({ x: 16, y: 16 });
 
   const isDragging    = useRef(false);
@@ -567,28 +564,34 @@ export function GenesisSpace() {
   // Auto-expand root node when a plan becomes active
   useEffect(() => {
     if (!activePlan?.rootNodeId) return;
-    setExpanded((prev) =>
-      prev.has(activePlan.rootNodeId)
-        ? prev
-        : new Set(prev).add(activePlan.rootNodeId)
-    );
+    const timer = setTimeout(() => {
+      setExpanded((prev) =>
+        prev.has(activePlan.rootNodeId)
+          ? prev
+          : new Set(prev).add(activePlan.rootNodeId)
+      );
+    }, 0);
+    return () => clearTimeout(timer);
   }, [activePlan?.rootNodeId]);
 
   // Auto-expand any parent that gains children
   useEffect(() => {
     const parents = Object.keys(childrenIdx).filter((k) => nodes[k]);
     if (!parents.length) return;
-    setExpanded((prev) => {
-      let changed = false;
-      const next = new Set(prev);
-      for (const id of parents) {
-        if (!next.has(id)) {
-          next.add(id);
-          changed = true;
+    const timer = setTimeout(() => {
+      setExpanded((prev) => {
+        let changed = false;
+        const next = new Set(prev);
+        for (const id of parents) {
+          if (!next.has(id)) {
+            next.add(id);
+            changed = true;
+          }
         }
-      }
-      return changed ? next : prev;
-    });
+        return changed ? next : prev;
+      });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [childrenIdx, nodes]);
 
   // Wheel zoom toward cursor
@@ -638,23 +641,7 @@ export function GenesisSpace() {
     isDragging.current = false;
   };
 
-  // Copy plan as text tree
-  const copyPlan = () => {
-    if (!activePlan) return;
-    const lines: string[] = [`# ${activePlan.title}\n`];
-    const walk = (id: string, indent: number) => {
-      const n = nodes[id];
-      if (!n) return;
-      lines.push(
-        `${"  ".repeat(indent)}- [${n.status}] [${n.priority}] ${n.title}`
-      );
-      (childrenIdx[id] ?? []).forEach((c) => walk(c, indent + 1));
-    };
-    walk(activePlan.rootNodeId, 0);
-    navigator.clipboard.writeText(lines.join("\n")).catch(() => {});
-    setCopyMsg("Kopyalandı!");
-    setTimeout(() => setCopyMsg(""), 2500);
-  };
+
 
   // Recursive tree renderer
   const renderTree = (nodeId: string, depth = 0): ReactNode => {
@@ -675,7 +662,11 @@ export function GenesisSpace() {
       e.stopPropagation();
       setExpanded((prev) => {
         const next = new Set(prev);
-        isExp ? next.delete(nodeId) : next.add(nodeId);
+        if (isExp) {
+          next.delete(nodeId);
+        } else {
+          next.add(nodeId);
+        }
         return next;
       });
     };
@@ -978,30 +969,28 @@ export function GenesisSpace() {
       </div>
 
       {/* Top-right: Action pill */}
-      <div
-        className="no-zoom"
-        style={{
-          position: "fixed",
-          top: 16,
-          right: 16,
-          zIndex: 50,
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          background: "rgba(10,10,18,0.78)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 16,
-          padding: "4px 6px",
-        }}
-      >
-        {busyAgents > 0 && (
+      {busyAgents > 0 && (
+        <div
+          className="no-zoom"
+          style={{
+            position: "fixed",
+            top: 16,
+            right: 16,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            background: "rgba(10,10,18,0.78)",
+            backdropFilter: "blur(16px)",
+            WebkitBackdropFilter: "blur(16px)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            borderRadius: 16,
+            padding: "6px 14px",
+          }}
+        >
           <motion.div
             animate={{ opacity: [1, 0.5, 1] }}
             transition={{ duration: 1.5, repeat: Infinity }}
             style={{
-              padding: "5px 12px",
               fontFamily: "JetBrains Mono, monospace",
               fontSize: 9,
               color: "#22D3EE",
@@ -1011,22 +1000,8 @@ export function GenesisSpace() {
           >
             ⬡ {busyAgents} AGENT
           </motion.div>
-        )}
-        <HudButton
-          onClick={copyPlan}
-          hoverColor="#22D3EE"
-          label={copyMsg || "KOPYALA"}
-        />
-        <div style={{ width: 1, height: 14, background: "#1E2030" }} />
-        <HudButton
-          onClick={() => {
-            localStorage.removeItem("aios:genesis:v1");
-            window.location.reload();
-          }}
-          hoverColor="#F59E0B"
-          label="SIFIRLA"
-        />
-      </div>
+        </div>
+      )}
 
       {/* Bottom-right: Zoom pill */}
       <div
@@ -1222,44 +1197,7 @@ export function GenesisSpace() {
   );
 }
 
-// ── Small HUD helpers ────────────────────────────────────────────────────────
 
-function HudButton({
-  onClick,
-  hoverColor,
-  label,
-}: {
-  onClick: () => void;
-  hoverColor: string;
-  label: string;
-}) {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        padding: "6px 12px",
-        background: "transparent",
-        border: "none",
-        borderRadius: 10,
-        color: hovered ? hoverColor : "#8892A6",
-        cursor: "pointer",
-        fontFamily: "JetBrains Mono, monospace",
-        fontSize: 9,
-        fontWeight: 700,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        transition: "color 0.2s ease",
-      }}
-    >
-      {label}
-    </button>
-  );
-}
 
 function ZoomButton({
   label,

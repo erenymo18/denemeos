@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ShellLayout } from "@/components/shell/ShellLayout";
 import { ImpeccableLiveProvider } from "@/components/impeccable/ImpeccableLiveProvider";
+import Script from "next/script";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -27,6 +28,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${inter.variable} ${jetbrains.variable}`}>
         <ShellLayout>{children}</ShellLayout>
         <ImpeccableLiveProvider />
+        {/* impeccable-live-start */}
+        <Script src="http://localhost:8400/live.js" strategy="afterInteractive" />
+        {/* impeccable-live-end */}
       </body>
     </html>
   );

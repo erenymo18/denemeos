@@ -38,7 +38,7 @@ export function ConsoleSpace() {
       if (Math.random() > 0.6) {
         const event = SIMULATED_EVENTS[Math.floor(Math.random() * SIMULATED_EVENTS.length)];
         const now = new Date();
-        const time = `\${now.getHours().toString().padStart(2, '0')}:\${now.getMinutes().toString().padStart(2, '0')}:\${now.getSeconds().toString().padStart(2, '0')}`;
+        const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
         
         setLogs(prev => {
           const newLogs = [...prev, { id: logCounter.current++, time, level: event.level, text: event.text }];
